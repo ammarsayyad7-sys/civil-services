@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Structura Civil &amp; RCC Studio | Online &amp; On-Site Civil Engineering Orders</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: '#0F172A',
+            blueprint: '#0284C7',
+            blueprintDark: '#0369A1',
+            amberAccent: '#F59E0B',
+            surface: '#F8FAFC',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtle Architectural Blueprint Grid Pattern */
+    .blueprint-grid {
+      background-color: #0F172A;
+      background-image:
+        linear-gradient(to right, rgba(2, 132, 199, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(2, 132, 199, 0.14) 1px, transparent 1px),
+        linear-gradient(to right, rgba(2, 132, 199, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(2, 132, 199, 0.06) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    }
+
+    .blueprint-light {
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      background: #0284C7;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      margin-top: -7px;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    /* Print Styles for Order Receipt */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receiptModalContent, #receiptModalContent * {
+        visibility: visible;
+      }
+      #receiptModalContent {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-slate-800 antialiased selection:bg-blueprint selection:text-white">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-navy/95 backdrop-blur-md border-b border-slate-800 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Brand Logo & Name -->
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blueprint flex items-center justify-center shadow-md shadow-sky-500/20 group-hover:bg-sky-500 transition">
+            <!-- Architectural Compass / Drafting SVG Icon -->
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01M9 13h.01M15 13h.01" />
+            </svg>
+          </div>
+          <div>
+            <span id="navStudioName" class="block font-extrabold text-base sm:text-lg tracking-tight text-white leading-tight">
+              Structura Civil &amp; RCC Studio
+            </span>
+            <span class="block text-[11px] sm:text-xs text-sky-400 font-medium">
+              Faizpur • Yawal • Jalgaon &amp; Pan-India Online
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+          <a href="#services" class="hover:text-white transition py-2">Services &amp; Rates</a>
+          <a href="#how-it-works" class="hover:text-white transition py-2">How It Works</a>
+          <a href="#order-form" class="hover:text-amberAccent text-amber-300 font-semibold transition py-2">Book Order</a>
+          <a href="#faq" class="hover:text-white transition py-2">FAQ</a>
+        </nav>
+
+        <!-- Actions: Engineer Panel & Mobile Menu -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button
+            id="openEngineerPanelBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-white transition shadow-sm"
+          >
+            <svg class="w-4 h-4 text-amberAccent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span class="hidden sm:inline">Engineer Panel</span>
+            <span class="sm:hidden">Orders</span>
+            <span id="activeOrderBadge" class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold rounded-full bg-amberAccent text-navy">
+              2
+            </span>
+          </button>
+
+          <!-- Mobile Hamburger Button -->
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            aria-label="Toggle Menu"
+            class="md:hidden p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobileMenu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-800 space-y-1">
+        <a href="#services" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">Services &amp; Rates</a>
+        <a href="#how-it-works" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">How It Works</a>
+        <a href="#order-form" class="block px-3 py-2.5 rounded-lg text-sm font-semibold text-amberAccent hover:bg-slate-800">Book Your Project Order</a>
+        <a href="#faq" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800">FAQ &amp; Delivery Info</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="blueprint-grid text-white relative overflow-hidden border-b border-slate-800">
+    <!-- Decorative Blueprint Dimension Lines SVG -->
+    <svg class="hidden lg:block absolute right-6 top-8 w-80 h-80 text-sky-500/15 pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1">
+      <rect x="20" y="20" width="160" height="160" stroke-dasharray="4 4" />
+      <rect x="40" y="40" width="120" height="120" />
+      <line x1="20" y1="100" x2="180" y2="100" />
+      <line x1="100" y1="20" x2="100" y2="180" />
+      <circle cx="100" cy="100" r="35" />
+      <path d="M40 40 L160 160 M160 40 L40 160" stroke-opacity="0.4" />
+    </svg>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 relative z-10">
+      <div class="max-w-3xl">
+        <!-- Service Region Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs sm:text-sm font-semibold mb-6">
+          <span class="w-2 h-2 rounded-full bg-amberAccent animate-pulse"></span>
+          <span>On-Site in Faizpur, Yawal &amp; Jalgaon • Fast Online Delivery Across India</span>
+        </div>
+
+        <!-- Main Headline -->
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.15]">
+          Precision Civil Engineering, <span class="text-sky-400">RCC Structural Design</span> &amp; 2D/3D Building Plans
+        </h1>
+
+        <!-- Subheadline -->
+        <p class="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+          Start your residential or commercial construction with confidence. Get Vastu-compliant floor plans, IS-456 standard RCC column-beam detailing, photorealistic 3D elevations, and accurate material BOQ—delivered online across India or with personal site visits in <strong class="text-white font-semibold">Faizpur, Yawal &amp; Jalgaon district</strong>.
+        </p>
+
+        <!-- Primary & Secondary CTAs -->
+        <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+          <a
+            href="#order-form"
+            class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-amberAccent hover:bg-amber-400 text-navy font-bold text-base shadow-lg shadow-amber-500/20 transition transform hover:-translate-y-0.5"
+          >
+            <span>Book Your Project Order</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+
+          <a
+            href="#services"
+            class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-white font-semibold text-base transition"
+          >
+            <span>Explore Services &amp; Rates</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Trust Stats Bar -->
+      <div class="mt-12 sm:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-white text-sm sm:text-base">2D Vastu Plans</div>
+            <div class="text-xs text-slate-400">Optimal space &amp; airflow</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amberAccent flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-white text-sm sm:text-base">IS-456 RCC Detailing</div>
+            <div class="text-xs text-slate-400">Safe steel &amp; footing specs</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-white text-sm sm:text-base">48–72 Hr Delivery</div>
+            <div class="text-xs text-slate-400">AutoCAD DWG + Print PDF</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-white text-sm sm:text-base">100% Online &amp; On-Site</div>
+            <div class="text-xs text-slate-400">Jalgaon local + All India</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services & Transparent Pricing Section -->
+  <section id="services" class="py-16 sm:py-24 blueprint-light border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Heading -->
+      <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+        <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-blueprint font-semibold text-xs uppercase tracking-wider mb-3">
+          Transparent Engineering Rates
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-navy tracking-tight">
+          Civil &amp; Architectural Services
+        </h2>
+        <p class="mt-3 text-slate-600 text-sm sm:text-base">
+          Select individual drawings or a complete turnkey design package. Click <strong>"Select Service"</strong> on any card to add it directly to your live project estimate below.
+        </p>
+      </div>
+
+      <!-- 6 Service Cards Grid -->
+      <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <!-- Populated dynamically via JS from SERVICES_DATA -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Order Booking & Live Estimate Calculator -->
+  <section id="order-form" class="py-16 sm:py-24 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-10 sm:mb-12">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold text-xs uppercase tracking-wider mb-3">
+          Instant Project Quote &amp; Booking
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-navy tracking-tight">
+          Book Your Civil Engineering Order
+        </h2>
+        <p class="mt-2 text-slate-600 text-sm sm:text-base">
+          Fill in your plot dimensions, choose floors and required drawings, and get an immediate fee &amp; delivery timeline estimate.
+        </p>
+      </div>
+
+      <form id="bookingForm" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" novalidate>
+        <!-- Left Column: Client & Plot Inputs (7 cols) -->
+        <div class="lg:col-span-7 space-y-6 bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm">
+          <!-- Step A: Client Details -->
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-navy flex items-center gap-2 pb-3 border-b border-slate-200">
+              <span class="w-6 h-6 rounded-full bg-navy text-white text-xs flex items-center justify-center font-bold">1</span>
+              Client &amp; Site Location Details
+            </h3>
+
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="clientName" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                  Full Name <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="clientName"
+                  required
+                  placeholder="e.g., Rajesh Patil"
+                  class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blueprint focus:border-blueprint transition"
+                />
+              </div>
+
+              <div>
+                <label for="clientPhone" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                  Mobile / WhatsApp Number <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="clientPhone"
+                  required
+                  placeholder="e.g., 98230 12345"
+                  class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blueprint focus:border-blueprint transition"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="siteLocation" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                  City / Site Location <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="siteLocation"
+                  required
+                  placeholder="e.g., Faizpur, Jalgaon or Pune"
+                  class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blueprint focus:border-blueprint transition"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Step B: Plot Size & Floors -->
+          <div class="pt-2">
+            <h3 class="text-base sm:text-lg font-bold text-navy flex items-center gap-2 pb-3 border-b border-slate-200">
+              <span class="w-6 h-6 rounded-full bg-navy text-white text-xs flex items-center justify-center font-bold">2</span>
+              Plot Specifications &amp; Floors
+            </h3>
+
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="plotDimensions" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                  Plot Dimensions (Width x Length)
+                </label>
+                <input
+                  type="text"
+                  id="plotDimensions"
+                  placeholder="e.g., 30 x 40 ft"
+                  class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blueprint focus:border-blueprint transition"
+                />
+              </div>
+
+              <div>
+                <label for="buildingFloors" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                  Building Type / Floors
+                </label>
+                <select
+                  id="buildingFloors"
+                  class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blueprint focus:border-blueprint transition"
+                >
+                  <option value="G" data-multiplier="1.0">Ground Floor Only (G)</option>
+                  <option value="G+1" data-multiplier="1.35">Ground + 1 Floor (G+1)</option>
+                  <option value="G+2" data-multiplier="1.65">Ground + 2 Floors (G+2)</option>
+                  <option value="G+3" data-multiplier="1.95">Ground + 3 Floors (G+3)</option>
+                  <option value="Commercial" data-multiplier="2.1">Commercial / Custom Project</option>
+                </select>
+              </div>
+
+              <!-- Plot Area Number + Slider -->
+              <div class="sm:col-span-2 bg-white border border-slate-200 rounded-xl p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label for="plotAreaInput" class="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                    Total Plot Area (Sq. Ft.)
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="number"
+                      id="plotAreaInput"
+                      min="500"
+                      max="10000"
+                      step="50"
+                      value="1200"
+                      class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-right font-mono font-bold text-navy text-sm focus:outline-none focus:ring-2 focus:ring-blueprint"
+                    />
+                    <span class="text-xs font-semibold text-slate-500">sq. ft.</span>
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  id="plotAreaSlider"
+                  min="500"
+                  max="10000"
+                  step="50"
+                  value="1200"
+                  class="w-full my-2"
+                />
+                <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                  <span>500 sq.ft</span>
+                  <span>2,500 sq.ft</span>
+                  <span>5,000 sq.ft</span>
+                  <span>10,000 sq.ft</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step C: Multi-Select Services -->
+          <div class="pt-2">
+            <h3 class="text-base sm:text-lg font-bold text-navy flex items-center gap-2 pb-3 border-b border-slate-200">
+              <span class="w-6 h-6 rounded-full bg-navy text-white text-xs flex items-center justify-center font-bold">3</span>
+              Select Required Services <span class="text-red-500">*</span>
+            </h3>
+            <div id="serviceCheckboxesContainer" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Step D: Project Requirements / Vastu Notes -->
+          <div class="pt-2">
+            <label for="projectNotes" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+              Project Requirements / Vastu &amp; Room Notes
+            </label>
+            <textarea
+              id="projectNotes"
+              rows="3"
+              placeholder="e.g., East-facing plot, 2BHK with car parking on ground floor, need RCC column layout and staircase detailing..."
+              class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blueprint focus:border-blueprint transition"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Right Column: Sticky Live Estimate & Submission Box (5 cols) -->
+        <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+          <div class="bg-navy text-white rounded-2xl p-6 sm:p-7 shadow-xl border border-slate-800 relative overflow-hidden">
+            <!-- Subtle Corner Blueprint Accent -->
+            <div class="absolute top-0 right-0 w-28 h-28 bg-sky-500/10 rounded-bl-full pointer-events-none"></div>
+
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Live Project Estimate</span>
+                <h3 class="text-lg font-bold text-white mt-0.5">Summary &amp; Timeline</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono text-amberAccent border border-slate-700">
+                INR (₹)
+              </span>
+            </div>
+
+            <!-- Selected Services Breakdown List -->
+            <div class="py-4 border-b border-slate-800">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Selected Scope</div>
+              <ul id="selectedSummaryList" class="space-y-2 text-sm">
+                <!-- Populated dynamically -->
+              </ul>
+            </div>
+
+            <!-- Calculation Multipliers Info -->
+            <div class="py-4 border-b border-slate-800 space-y-2 text-xs text-slate-300">
+              <div class="flex justify-between">
+                <span>Plot Area Factor (<span id="summaryAreaText" class="font-mono text-white">1,200</span> sq.ft):</span>
+                <span id="summaryAreaMultiplier" class="font-mono text-sky-400">1.05x</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Floor Configuration (<span id="summaryFloorText" class="text-white">Ground Floor</span>):</span>
+                <span id="summaryFloorMultiplier" class="font-mono text-sky-400">1.00x</span>
+              </div>
+            </div>
+
+            <!-- Total Estimated Quote & Delivery Days -->
+            <div class="py-5 flex items-end justify-between">
+              <div>
+                <div class="text-xs text-slate-400 uppercase tracking-wider">Estimated Engineering Fee</div>
+                <div id="totalEstimateDisplay" class="text-3xl sm:text-4xl font-extrabold font-mono text-amberAccent mt-1">
+                  ₹1,575
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">*Final quote confirmed after plot review</div>
+              </div>
+
+              <div class="text-right">
+                <div class="text-xs text-slate-400 uppercase tracking-wider">Est. Delivery</div>
+                <div id="deliveryDaysDisplay" class="text-lg font-bold text-emerald-400 mt-1">
+                  2–3 Working Days
+                </div>
+              </div>
+            </div>
+
+            <!-- Dual Action Buttons -->
+            <div class="space-y-3 pt-2">
+              <button
+                type="submit"
+                id="confirmOrderBtn"
+                class="w-full py-3.5 px-5 rounded-xl bg-blueprint hover:bg-sky-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Confirm &amp; Place Order</span>
+              </button>
+
+              <button
+                type="button"
+                id="whatsappOrderBtn"
+                class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <!-- WhatsApp SVG Icon -->
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zM12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2.546 20.2c-.151.512.332.995.844.844l3.032-.892A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z" />
+                </svg>
+                <span>Send Order on WhatsApp</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Local Site Visit Note Card -->
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blueprint text-white flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <strong class="text-navy font-semibold">Need On-Site Inspection?</strong> Physical plot measurement, center-line marking, and slab reinforcement checking are available in <strong>Faizpur, Yawal, Bhusawal &amp; Jalgaon</strong>.
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3-Step Workflow Section -->
+  <section id="how-it-works" class="py-16 sm:py-24 blueprint-light border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
+        <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-blueprint font-semibold text-xs uppercase tracking-wider mb-3">
+          Simple &amp; Hassle-Free Process
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-navy tracking-tight">
+          How Your Project Gets Delivered
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+        <!-- Step 1 -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm relative">
+          <div class="w-12 h-12 rounded-2xl bg-navy text-amberAccent font-mono font-extrabold text-lg flex items-center justify-center mb-5 shadow">
+            01
+          </div>
+          <h3 class="text-lg sm:text-xl font-bold text-navy mb-2">Submit Plot Details</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Share your plot dimensions, road facing direction, floor count, and room requirements using our online order form or directly on WhatsApp.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm relative">
+          <div class="w-12 h-12 rounded-2xl bg-blueprint text-white font-mono font-extrabold text-lg flex items-center justify-center mb-5 shadow">
+            02
+          </div>
+          <h3 class="text-lg sm:text-xl font-bold text-navy mb-2">Confirm Scope &amp; Quote</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Our civil engineer reviews your plot geometry, discusses Vastu &amp; structural needs over a quick call (or local site visit), and finalizes the draft layout.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm relative">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white font-mono font-extrabold text-lg flex items-center justify-center mb-5 shadow">
+            03
+          </div>
+          <h3 class="text-lg sm:text-xl font-bold text-navy mb-2">Receive AutoCAD / PDF Drawings</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Get contractor-ready working PDFs, AutoCAD (.DWG) files, high-resolution 3D renders, and Excel BOQ sheets ready for immediate site execution.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="py-16 sm:py-20 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10 sm:mb-12">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Frequently Asked Questions</h2>
+        <p class="mt-2 text-slate-600 text-sm sm:text-base">Common queries from homeowners, contractors, and builders.</p>
+      </div>
+
+      <div class="space-y-4">
+        <details class="group bg-slate-50 border border-slate-200 rounded-2xl p-5 open:bg-white open:shadow-sm transition" open>
+          <summary class="flex items-center justify-between cursor-pointer font-bold text-navy text-sm sm:text-base list-none">
+            <span>What file formats will I receive for my 2D &amp; RCC structural drawings?</span>
+            <span class="text-blueprint font-bold text-xl group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            You receive high-resolution A3/A2 scale-ready PDF files (easy to print at any local print shop for your site contractor) along with editable AutoCAD (.DWG) source files upon final completion.
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 border border-slate-200 rounded-2xl p-5 open:bg-white open:shadow-sm transition">
+          <summary class="flex items-center justify-between cursor-pointer font-bold text-navy text-sm sm:text-base list-none">
+            <span>Can I request revisions to my 2D floor plan or 3D elevation?</span>
+            <span class="text-blueprint font-bold text-xl group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            Yes! Every order includes up to 2 complimentary rounds of layout/elevation revisions so that room sizes, staircase placement, and exterior aesthetics match your exact vision before we freeze the RCC structural drawings.
+          </p>
+        </details>
+
+        <details class="group bg-slate-50 border border-slate-200 rounded-2xl p-5 open:bg-white open:shadow-sm transition">
+          <summary class="flex items-center justify-between cursor-pointer font-bold text-navy text-sm sm:text-base list-none">
+            <span>Which areas are covered for physical site visits &amp; supervision?</span>
+            <span class="text-blueprint font-bold text-xl group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            On-site physical visits (for plot measurement, center-line layout, footing check, and slab steel inspection) are available across <strong>Faizpur, Yawal, Savda, Raver, Bhusawal, and Jalgaon city</strong>. For all other cities in Maharashtra and India, we deliver 100% remotely via WhatsApp, Zoom/Google Meet, and email.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-navy text-slate-300 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2.5 text-white font-extrabold text-lg">
+            <span class="w-3 h-3 rounded-sm bg-amberAccent"></span>
+            <span id="footerStudioName">Structura Civil &amp; RCC Studio</span>
+          </div>
+          <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+            Professional Civil Engineering, Architectural Planning, IS-456 RCC Detailing &amp; Construction Estimation services.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">Service Coverage</h4>
+          <ul class="space-y-2 text-sm text-slate-400">
+            <li>• <strong class="text-slate-200">On-Site Local:</strong> Faizpur, Yawal, Bhusawal &amp; Jalgaon Dist.</li>
+            <li>• <strong class="text-slate-200">Online Remote:</strong> Pune, Mumbai, Nashik, Nagpur &amp; Pan-India</li>
+            <li>• <strong class="text-slate-200">Standards:</strong> IS-456:2000 &amp; National Building Code (NBC)</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">Quick Actions</h4>
+          <div class="flex flex-wrap gap-2.5">
+            <a href="#order-form" class="px-4 py-2 rounded-xl bg-blueprint hover:bg-sky-500 text-white text-xs font-bold transition">
+              Place New Order
+            </a>
+            <button type="button" id="footerEngineerBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
+              Open Engineer Panel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>&copy; <span id="currentYear">2026</span> <span id="footerCopyName">Structura Civil &amp; RCC Studio</span>. All rights reserved.</p>
+        <p>Designed for Civil Engineers &amp; Structural Consultants</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: INSTANT PRINTABLE / DOWNLOADABLE ORDER RECEIPT               -->
+  <!-- ===================================================================== -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div id="receiptModalContent" class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+      <!-- Receipt Top Header -->
+      <div class="bg-navy text-white p-6 flex items-start justify-between">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-1">
+            Order Confirmed
+          </span>
+          <h3 id="receiptStudioTitle" class="text-xl font-extrabold">Structura Civil &amp; RCC Studio</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Faizpur • Yawal • Jalgaon &amp; Pan-India Online Engineering</p>
+        </div>
+        <button type="button" id="closeReceiptBtn" class="no-print p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Receipt Body -->
+      <div class="p-6 space-y-5 text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+          <div>
+            <span class="text-xs text-slate-500 block">Order Reference ID</span>
+            <span id="receiptOrderId" class="font-mono font-extrabold text-base text-blueprint">CE-2026-0000</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-500 block">Booking Date</span>
+            <span id="receiptDate" class="font-semibold text-slate-800">10 Dec 2026</span>
+          </div>
+        </div>
+
+        <!-- Client & Plot Info -->
+        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <span class="text-xs text-slate-500 block">Client Name</span>
+            <span id="receiptClientName" class="font-bold text-navy">-</span>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 block">Mobile / WhatsApp</span>
+            <span id="receiptClientPhone" class="font-bold text-navy">-</span>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 block">Site Location</span>
+            <span id="receiptLocation" class="font-semibold text-slate-800">-</span>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 block">Plot &amp; Floors</span>
+            <span id="receiptPlotInfo" class="font-semibold text-slate-800">-</span>
+          </div>
+        </div>
+
+        <!-- Ordered Services -->
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Booked Engineering Services</span>
+          <ul id="receiptServicesList" class="space-y-1.5 text-slate-800"></ul>
+        </div>
+
+        <!-- Notes if any -->
+        <div id="receiptNotesWrapper" class="hidden">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">Client Requirements</span>
+          <p id="receiptNotes" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
+        </div>
+
+        <!-- Total & Delivery -->
+        <div class="bg-navy text-white rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-slate-400 block">Estimated Project Quote</span>
+            <span id="receiptTotal" class="font-mono font-extrabold text-2xl text-amberAccent">₹0</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400 block">Est. Turnaround</span>
+            <span id="receiptDelivery" class="font-bold text-emerald-400">2–3 Days</span>
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="no-print pt-2 flex flex-col sm:flex-row gap-3">
+          <button
+            type="button"
+            onclick="window.print()"
+            class="flex-1 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Print / Save PDF Receipt</span>
+          </button>
+
+          <button
+            type="button"
+            id="receiptSendWhatsappBtn"
+            class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition"
+          >
+            <span>Share on WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL / DRAWER 2: ENGINEER / OWNER ORDER MANAGEMENT PANEL             -->
+  <!-- ===================================================================== -->
+  <div id="engineerDrawer" class="fixed inset-0 z-50 hidden justify-end bg-slate-950/75 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-2xl h-full flex flex-col shadow-2xl overflow-hidden">
+      <!-- Drawer Header -->
+      <div class="bg-navy text-white px-6 py-5 flex items-center justify-between border-b border-slate-800">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-amberAccent">Owner Dashboard</span>
+          <h3 class="text-xl font-extrabold">Engineer Order Management</h3>
+        </div>
+        <button type="button" id="closeEngineerDrawerBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50">
+        <!-- Studio & WhatsApp Receiver Settings -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h4 class="text-sm font-bold text-navy uppercase tracking-wider mb-3 flex items-center gap-2">
+            <svg class="w-4 h-4 text-blueprint" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Studio &amp; WhatsApp Receiver Settings
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="settingStudioName" class="block text-xs font-semibold text-slate-600 mb-1">Studio / Firm Name</label>
+              <input
+                type="text"
+                id="settingStudioName"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-navy font-medium focus:outline-none focus:ring-2 focus:ring-blueprint"
+              />
+            </div>
+
+            <div>
+              <label for="settingWhatsappNumber" class="block text-xs font-semibold text-slate-600 mb-1">
+                Your WhatsApp Number (with 91)
+              </label>
+              <input
+                type="text"
+                id="settingWhatsappNumber"
+                placeholder="e.g., 919876543210"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono text-navy font-medium focus:outline-none focus:ring-2 focus:ring-blueprint"
+              />
+            </div>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between gap-3">
+            <span class="text-[11px] text-slate-500">All client WhatsApp orders will open directly to this number.</span>
+            <button
+              type="button"
+              id="saveSettingsBtn"
+              class="px-4 py-2 rounded-xl bg-blueprint hover:bg-sky-500 text-white text-xs font-bold transition shrink-0"
+            >
+              Save Settings
+            </button>
+          </div>
+        </div>
+
+        <!-- Client Orders List Header -->
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-bold text-navy uppercase tracking-wider">
+            Client Project Orders (<span id="drawerOrderCount">0</span>)
+          </h4>
+          <button
+            type="button"
+            id="resetSampleOrdersBtn"
+            class="text-xs font-semibold text-slate-500 hover:text-blueprint underline"
+          >
+            Restore Sample Orders
+          </button>
+        </div>
+
+        <!-- Orders List Container -->
+        <div id="ordersListContainer" class="space-y-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Service Catalog Data
+    const SERVICES_DATA = [
+      {
+        id: 'vastu_2d',
+        title: '2D Vastu Floor Plan',
+        price: 1500,
+        unit: 'Starting',
+        days: 2,
+        popular: false,
+        badge: 'Vastu Compliant',
+        description: 'Detailed architectural layout designed for maximum natural light, ventilation, and Vastu balance.',
+        bullets: [
+          'Complete room layout & internal dimensions',
+          'Furniture placement & kitchen/toilet zoning',
+          'Door & window schedule with wall thicknesses'
+        ]
+      },
+      {
+        id: 'rcc_structural',
+        title: 'RCC Structural Drawing',
+        price: 3500,
+        unit: 'Starting',
+        days: 3,
+        popular: true,
+        badge: 'IS-456 Standard',
+        description: 'Earthquake-resistant structural steel & concrete detailing for safe multi-storey construction.',
+        bullets: [
+          'Center-line & footing excavation layout',
+          'Column reinforcement & plinth beam schedule',
+          'Slab beam & staircase bar bending details'
+        ]
+      },
+      {
+        id: 'elevation_3d',
+        title: '3D Front Elevation',
+        price: 2500,
+        unit: 'Starting',
+        days: 3,
+        popular: false,
+        badge: 'HD Render',
+        description: 'Photorealistic exterior 3D visualization so you see your home before laying a single brick.',
+        bullets: [
+          'Modern contemporary or traditional facade',
+          'Daylight render with texture & color palette',
+          'Parapet, balcony railing & elevation working dimensions'
+        ]
+      },
+      {
+        id: 'complete_pkg',
+        title: 'Complete Building Package',
+        price: 6500,
+        unit: 'Best Value',
+        days: 5,
+        popular: true,
+        badge: '2D + 3D + RCC',
+        description: 'End-to-end architectural and structural working drawing set from foundation to roof.',
+        bullets: [
+          '2D Vastu Floor Plan + Furniture Layout',
+          'Complete IS-456 RCC Column, Footing & Slab Set',
+          'HD 3D Front Elevation + Plinth & Electrical Layout'
+        ]
+      },
+      {
+        id: 'cost_boq',
+        title: 'Cost Estimation & BOQ',
+        price: 2000,
+        unit: 'Starting',
+        days: 2,
+        popular: false,
+        badge: 'Save 15% Material',
+        description: 'Accurate Bill of Quantities (BOQ) to prevent material wastage and contractor overcharging.',
+        bullets: [
+          'Cement bags, TMT steel (kg) & sand/aggregate takeoff',
+          'Brickwork, plaster, flooring & paint quantities',
+          'Stage-wise construction budget & bank loan estimate'
+        ]
+      },
+      {
+        id: 'site_visit',
+        title: 'Local Site Visit & Supervision',
+        price: 1000,
+        unit: 'Per Visit',
+        days: 1,
+        popular: false,
+        badge: 'Faizpur • Yawal • Jalgaon',
+        description: 'On-site civil engineer inspection to verify center-line marking, steel binding, and concrete quality.',
+        bullets: [
+          'Available in Faizpur, Yawal, Bhusawal & Jalgaon',
+          'Plot measurement & center-line layout check',
+          'Footing, column & slab steel reinforcement audit'
+        ]
+      }
+    ];
+
+    // 2. LocalStorage Keys & Default State
+    const STORAGE_KEYS = {
+      ORDERS: 'structura_civil_orders_v1',
+      SETTINGS: 'structura_civil_settings_v1'
+    };
+
+    const DEFAULT_SETTINGS = {
+      studioName: 'Structura Civil & RCC Studio',
+      whatsappNumber: '919876543210'
+    };
+
+    const SAMPLE_ORDERS = [
+      {
+        orderId: 'CE-2026-4821',
+        createdAt: '09 Dec 2026, 11:30 AM',
+        clientName: 'Pravin Mahajan',
+        clientPhone: '9823456120',
+        siteLocation: 'Faizpur, Dist. Jalgaon',
+        plotDimensions: '30 x 45 ft',
+        plotArea: 1350,
+        floors: 'G+1',
+        floorLabel: 'Ground + 1 Floor (G+1)',
+        services: ['Complete Building Package', 'Local Site Visit & Supervision'],
+        totalQuote: 10630,
+        deliveryDays: '5–6 Working Days',
+        notes: 'East-facing corner plot near Yawal road, need 2BHK on ground + 2BHK rental on first floor.',
+        status: 'In Progress'
+      },
+      {
+        orderId: 'CE-2026-4795',
+        createdAt: '07 Dec 2026, 04:15 PM',
+        clientName: 'Sandeep Kulkarni',
+        clientPhone: '9765432109',
+        siteLocation: 'Kothrud, Pune (Online)',
+        plotDimensions: '40 x 50 ft',
+        plotArea: 2000,
+        floors: 'G+2',
+        floorLabel: 'Ground + 2 Floors (G+2)',
+        services: ['RCC Structural Drawing', 'Cost Estimation & BOQ'],
+        totalQuote: 10435,
+        deliveryDays: '4–5 Working Days',
+        notes: 'Architectural plan already approved, need IS-456 RCC footing/column design & steel BOQ.',
+        status: 'New Order'
+      }
+    ];
+
+    let appSettings = { ...DEFAULT_SETTINGS };
+    let ordersList = [];
+    let lastConfirmedOrder = null;
+
+    // 3. Initialize App on DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSettings();
+      loadOrders();
+      renderServicesGrid();
+      renderServiceCheckboxes();
+      setupEventListeners();
+      updateEstimate();
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+    });
+
+    // 4. Settings Management
+    function loadSettings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (saved) {
+          appSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.error('Error loading settings:', e);
+      }
+      applySettingsToUI();
+    }
+
+    function applySettingsToUI() {
+      document.getElementById('navStudioName').textContent = appSettings.studioName;
+      document.getElementById('footerStudioName').textContent = appSettings.studioName;
+      document.getElementById('footerCopyName').textContent = appSettings.studioName;
+      document.getElementById('receiptStudioTitle').textContent = appSettings.studioName;
+      document.getElementById('settingStudioName').value = appSettings.studioName;
+      document.getElementById('settingWhatsappNumber').value = appSettings.whatsappNumber;
+    }
+
+    function saveSettings() {
+      const nameInput = document.getElementById('settingStudioName').value.trim();
+      const waInput = document.getElementById('settingWhatsappNumber').value.replace(/\D/g, '');
+
+      if (!nameInput) {
+        showToast('Please enter a valid Studio Name.', 'error');
+        return;
+      }
+      if (waInput.length < 10) {
+        showToast('Please enter a valid WhatsApp number with country code (e.g., 919876543210).', 'error');
+        return;
+      }
+
+      appSettings = {
+        studioName: nameInput,
+        whatsappNumber: waInput
+      };
+
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+      applySettingsToUI();
+      showToast('Studio name & WhatsApp number updated!', 'success');
+    }
+
+    // 5. Orders Storage Management
+    function loadOrders() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.ORDERS);
+        if (saved) {
+          ordersList = JSON.parse(saved);
+        } else {
+          ordersList = [...SAMPLE_ORDERS];
+          saveOrders();
+        }
+      } catch (e) {
+        ordersList = [...SAMPLE_ORDERS];
+      }
+      renderOrdersPanel();
+    }
+
+    function saveOrders() {
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(ordersList));
+      renderOrdersPanel();
+    }
+
+    // 6. Render Services Grid
+    function renderServicesGrid() {
+      const grid = document.getElementById('servicesGrid');
+      grid.innerHTML = SERVICES_DATA.map((service) => `
+        <div class="bg-white border ${service.popular ? 'border-blueprint ring-1 ring-sky-200' : 'border-slate-200'} rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition relative">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${service.popular ? 'bg-sky-100 text-blueprint' : 'bg-slate-100 text-slate-700'}">
+                ${service.badge}
+              </span>
+              <span class="text-xs font-mono text-slate-400">${service.days} Day${service.days > 1 ? 's' : ''} Est.</span>
+            </div>
+
+            <h3 class="text-xl font-extrabold text-navy">${service.title}</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">${service.description}</p>
+
+            <ul class="mt-4 space-y-2 border-t border-slate-100 pt-4">
+              ${service.bullets.map((b) => `
+                <li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>${b}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+            <div>
+              <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">${service.unit}</span>
+              <span class="font-mono font-extrabold text-2xl text-navy">₹${service.price.toLocaleString('en-IN')}</span>
+            </div>
+
+            <button
+              type="button"
+              onclick="selectServiceAndScroll('${service.id}')"
+              class="px-4 py-2.5 rounded-xl bg-navy hover:bg-blueprint text-white font-semibold text-xs sm:text-sm transition shadow-sm cursor-pointer"
+            >
+              Select Service
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 7. Render Multi-Select Checkboxes in Order Form
+    function renderServiceCheckboxes() {
+      const container = document.getElementById('serviceCheckboxesContainer');
+      container.innerHTML = SERVICES_DATA.map((service, idx) => `
+        <label
+          for="chk_${service.id}"
+          class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200 hover:border-blueprint cursor-pointer transition select-none"
+        >
+          <input
+            type="checkbox"
+            id="chk_${service.id}"
+            value="${service.id}"
+            ${idx === 0 ? 'checked' : ''}
+            class="service-checkbox mt-1 w-4 h-4 rounded text-blueprint focus:ring-blueprint border-slate-300"
+          />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-navy text-xs sm:text-sm leading-snug">${service.title}</span>
+              <span class="font-mono font-bold text-xs text-blueprint shrink-0">₹${service.price.toLocaleString('en-IN')}</span>
+            </div>
+            <span class="block text-[11px] text-slate-500 mt-0.5">${service.badge}</span>
+          </div>
+        </label>
+      `).join('');
+
+      // Attach listeners
+      document.querySelectorAll('.service-checkbox').forEach((chk) => {
+        chk.addEventListener('change', updateEstimate);
+      });
+    }
+
+    // 8. Select Service from Pricing Card & Scroll to Order Form
+    window.selectServiceAndScroll = function (serviceId) {
+      const checkbox = document.getElementById(`chk_${serviceId}`);
+      if (checkbox) {
+        checkbox.checked = true;
+        updateEstimate();
+      }
+      const formSection = document.getElementById('order-form');
+      if (formSection) {
+        formSection.scrollIntoView({ behavior: 'smooth' });
+      }
+      const serviceObj = SERVICES_DATA.find((s) => s.id === serviceId);
+      if (serviceObj) {
+        showToast(`Added "${serviceObj.title}" to your project quote.`, 'info');
+      }
+    };
+
+    // 9. Live Quote & Timeline Calculation
+    function calculateQuoteDetails() {
+      const selectedCheckboxes = Array.from(document.querySelectorAll('.service-checkbox:checked'));
+      const selectedServices = selectedCheckboxes.map((cb) =>
+        SERVICES_DATA.find((s) => s.id === cb.value)
+      ).filter(Boolean);
+
+      const plotArea = Math.max(500, Math.min(10000, Number(document.getElementById('plotAreaInput').value) || 1000));
+      const floorSelect = document.getElementById('buildingFloors');
+      const floorCode = floorSelect.value;
+      const floorLabel = floorSelect.options[floorSelect.selectedIndex].text;
+      const floorMultiplier = parseFloat(floorSelect.options[floorSelect.selectedIndex].dataset.multiplier || '1.0');
+
+      // Area multiplier: 1.0x up to 1000 sq.ft, +0.25x for every additional 1000 sq.ft
+      let areaMultiplier = 1.0;
+      if (plotArea > 1000) {
+        areaMultiplier = 1 + ((plotArea - 1000) / 1000) * 0.25;
+      }
+
+      let totalAmount = 0;
+      let maxDays = 0;
+
+      selectedServices.forEach((srv) => {
+        if (srv.id === 'site_visit') {
+          // Local site visit is a flat per-visit rate
+          totalAmount += srv.price;
+          maxDays = Math.max(maxDays, srv.days);
+        } else {
+          const scaledPrice = srv.price * areaMultiplier * floorMultiplier;
+          totalAmount += scaledPrice;
+          maxDays = Math.max(maxDays, srv.days);
+        }
+      });
+
+      // Add extra turnaround days for multi-storey or multiple combined services
+      if (selectedServices.length >= 3) maxDays += 1;
+      if (floorCode === 'G+2' || floorCode === 'G+3' || floorCode === 'Commercial') maxDays += 1;
+
+      // Round total to nearest ₹50 for clean INR pricing
+      const roundedTotal = Math.round(totalAmount / 50) * 50;
+      const deliveryText = selectedServices.length === 0
+        ? 'Select a service'
+        : `${maxDays}–${maxDays + 1} Working Days`;
+
+      return {
+        selectedServices,
+        plotArea,
+        floorCode,
+        floorLabel,
+        areaMultiplier,
+        floorMultiplier,
+        totalQuote: roundedTotal,
+        deliveryText
+      };
+    }
+
+    function updateEstimate() {
+      const calc = calculateQuoteDetails();
+
+      // Update Summary List
+      const summaryList = document.getElementById('selectedSummaryList');
+      if (calc.selectedServices.length === 0) {
+        summaryList.innerHTML = `<li class="text-slate-400 italic text-xs">No services selected yet. Check at least one service on the left.</li>`;
+      } else {
+        summaryList.innerHTML = calc.selectedServices.map((srv) => `
+          <li class="flex items-center justify-between text-slate-200">
+            <span class="truncate pr-2">• ${srv.title}</span>
+            <span class="font-mono text-xs text-slate-400 shrink-0">Base ₹${srv.price.toLocaleString('en-IN')}</span>
+          </li>
+        `).join('');
+      }
+
+      // Update Multipliers & Totals
+      document.getElementById('summaryAreaText').textContent = calc.plotArea.toLocaleString('en-IN');
+      document.getElementById('summaryAreaMultiplier').textContent = `${calc.areaMultiplier.toFixed(2)}x`;
+      document.getElementById('summaryFloorText').textContent = calc.floorCode;
+      document.getElementById('summaryFloorMultiplier').textContent = `${calc.floorMultiplier.toFixed(2)}x`;
+
+      document.getElementById('totalEstimateDisplay').textContent = `₹${calc.totalQuote.toLocaleString('en-IN')}`;
+      document.getElementById('deliveryDaysDisplay').textContent = calc.deliveryText;
+    }
+
+    // 10. Form Validation & Order Creation
+    function getValidatedFormData() {
+      const clientName = document.getElementById('clientName').value.trim();
+      const clientPhone = document.getElementById('clientPhone').value.trim();
+      const siteLocation = document.getElementById('siteLocation').value.trim();
+      const plotDimensions = document.getElementById('plotDimensions').value.trim() || 'Not specified';
+      const projectNotes = document.getElementById('projectNotes').value.trim();
+      const calc = calculateQuoteDetails();
+
+      if (!clientName) {
+        showToast('Please enter your Full Name.', 'error');
+        document.getElementById('clientName').focus();
+        return null;
+      }
+      if (!clientPhone || clientPhone.replace(/\D/g, '').length < 10) {
+        showToast('Please enter a valid 10-digit Mobile / WhatsApp number.', 'error');
+        document.getElementById('clientPhone').focus();
+        return null;
+      }
+      if (!siteLocation) {
+        showToast('Please enter your City / Site Location.', 'error');
+        document.getElementById('siteLocation').focus();
+        return null;
+      }
+      if (calc.selectedServices.length === 0) {
+        showToast('Please select at least one Civil Engineering service.', 'error');
+        return null;
+      }
+
+      return {
+        clientName,
+        clientPhone,
+        siteLocation,
+        plotDimensions,
+        plotArea: calc.plotArea,
+        floors: calc.floorCode,
+        floorLabel: calc.floorLabel,
+        services: calc.selectedServices.map((s) => s.title),
+        totalQuote: calc.totalQuote,
+        deliveryDays: calc.deliveryText,
+        notes: projectNotes
+      };
+    }
+
+    function handleConfirmOrder(e) {
+      e.preventDefault();
+      const formData = getValidatedFormData();
+      if (!formData) return;
+
+      const randomDigits = Math.floor(1000 + Math.random() * 9000);
+      const now = new Date();
+      const formattedDate = now.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }) + ', ' + now.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const newOrder = {
+        orderId: `CE-${now.getFullYear()}-${randomDigits}`,
+        createdAt: formattedDate,
+        ...formData,
+        status: 'New Order'
+      };
+
+      ordersList.unshift(newOrder);
+      saveOrders();
+      lastConfirmedOrder = newOrder;
+
+      openReceiptModal(newOrder);
+      showToast(`Order ${newOrder.orderId} booked successfully!`, 'success');
+    }
+
+    // 11. WhatsApp Integration
+    function buildWhatsAppUrl(orderData) {
+      const receiver = appSettings.whatsappNumber || DEFAULT_SETTINGS.whatsappNumber;
+      const lines = [
+        `*New Civil Engineering Order - ${appSettings.studioName}*`,
+        orderData.orderId ? `*Order ID:* ${orderData.orderId}` : '',
+        `*Client Name:* ${orderData.clientName}`,
+        `*Phone:* ${orderData.clientPhone}`,
+        `*Site Location:* ${orderData.siteLocation}`,
+        `*Plot Size:* ${orderData.plotDimensions} (${orderData.plotArea} sq.ft)`,
+        `*Floors:* ${orderData.floorLabel}`,
+        `*Selected Services:* ${orderData.services.join(', ')}`,
+        `*Estimated Quote:* ₹${orderData.totalQuote.toLocaleString('en-IN')}`,
+        `*Est. Delivery:* ${orderData.deliveryDays}`,
+        orderData.notes ? `*Notes:* ${orderData.notes}` : ''
+      ].filter(Boolean);
+
+      const message = encodeURIComponent(lines.join('\n'));
+      return `https://wa.me/${receiver}?text=${message}`;
+    }
+
+    function handleDirectWhatsAppOrder() {
+      const formData = getValidatedFormData();
+      if (!formData) return;
+
+      const waUrl = buildWhatsAppUrl(formData);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    // 12. Receipt Modal Functions
+    function openReceiptModal(order) {
+      document.getElementById('receiptOrderId').textContent = order.orderId;
+      document.getElementById('receiptDate').textContent = order.createdAt;
+      document.getElementById('receiptClientName').textContent = order.clientName;
+      document.getElementById('receiptClientPhone').textContent = order.clientPhone;
+      document.getElementById('receiptLocation').textContent = order.siteLocation;
+      document.getElementById('receiptPlotInfo').textContent = `${order.plotDimensions} (${order.plotArea} sq.ft) • ${order.floors}`;
+
+      document.getElementById('receiptServicesList').innerHTML = order.services.map((srv) => `
+        <li class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-blueprint"></span>
+          <span class="font-medium">${srv}</span>
+        </li>
+      `).join('');
+
+      const notesWrapper = document.getElementById('receiptNotesWrapper');
+      if (order.notes) {
+        notesWrapper.classList.remove('hidden');
+        document.getElementById('receiptNotes').textContent = order.notes;
+      } else {
+        notesWrapper.classList.add('hidden');
+      }
+
+      document.getElementById('receiptTotal').textContent = `₹${order.totalQuote.toLocaleString('en-IN')}`;
+      document.getElementById('receiptDelivery').textContent = order.deliveryDays;
+
+      const modal = document.getElementById('receiptModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receiptModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 13. Engineer / Owner Management Panel
+    function renderOrdersPanel() {
+      const activeCount = ordersList.filter((o) => o.status !== 'Completed').length;
+      document.getElementById('activeOrderBadge').textContent = activeCount;
+      document.getElementById('drawerOrderCount').textContent = ordersList.length;
+
+      const container = document.getElementById('ordersListContainer');
+      if (ordersList.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-slate-500 text-sm">
+            No client orders found. New orders placed on the website will appear here automatically.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = ordersList.map((order, index) => {
+        const statusColors = {
+          'New Order': 'bg-amber-100 text-amber-800 border-amber-200',
+          'In Progress': 'bg-sky-100 text-blueprintDark border-sky-200',
+          'Completed': 'bg-emerald-100 text-emerald-800 border-emerald-200'
+        };
+        const badgeStyle = statusColors[order.status] || statusColors['New Order'];
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+              <div>
+                <span class="font-mono font-extrabold text-sm text-blueprint">${order.orderId}</span>
+                <span class="text-xs text-slate-400 ml-2">${order.createdAt}</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <select
+                  onchange="updateOrderStatus(${index}, this.value)"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold border ${badgeStyle} focus:outline-none cursor-pointer"
+                >
+                  <option value="New Order" ${order.status === 'New Order' ? 'selected' : ''}>New Order</option>
+                  <option value="In Progress" ${order.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                  <option value="Completed" ${order.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                </select>
+
+                <button
+                  type="button"
+                  onclick="deleteOrder(${index})"
+                  title="Delete Order"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+              <div>
+                <span class="text-slate-400">Client:</span>
+                <strong class="text-navy ml-1">${order.clientName}</strong>
+                <span class="text-slate-500">(${order.clientPhone})</span>
+              </div>
+              <div>
+                <span class="text-slate-400">Site:</span>
+                <span class="font-medium text-slate-800 ml-1">${order.siteLocation}</span>
+              </div>
+              <div>
+                <span class="text-slate-400">Plot &amp; Floors:</span>
+                <span class="font-medium text-slate-800 ml-1">${order.plotDimensions} (${order.plotArea} sq.ft) • ${order.floors}</span>
+              </div>
+              <div>
+                <span class="text-slate-400">Quote:</span>
+                <strong class="font-mono text-navy ml-1">₹${order.totalQuote.toLocaleString('en-IN')}</strong>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${order.services.map((s) => `
+                <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${s}</span>
+              `).join('')}
+            </div>
+
+            ${order.notes ? `<p class="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">Note: ${order.notes}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.updateOrderStatus = function (index, newStatus) {
+      if (ordersList[index]) {
+        ordersList[index].status = newStatus;
+        saveOrders();
+        showToast(`Order ${ordersList[index].orderId} marked as "${newStatus}".`, 'info');
+      }
+    };
+
+    window.deleteOrder = function (index) {
+      if (ordersList[index]) {
+        const deletedId = ordersList[index].orderId;
+        ordersList.splice(index, 1);
+        saveOrders();
+        showToast(`Order ${deletedId} removed.`, 'info');
+      }
+    };
+
+    // 14. Toast Message Helper (No alert() used)
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-900 border-emerald-700 text-white',
+        error: 'bg-red-900 border-red-700 text-white',
+        info: 'bg-navy border-slate-700 text-white'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // 15. Bind Event Listeners
+    function setupEventListeners() {
+      // Mobile Menu Toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      mobileMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      // Plot Area Number & Slider Sync
+      const areaInput = document.getElementById('plotAreaInput');
+      const areaSlider = document.getElementById('plotAreaSlider');
+
+      areaInput.addEventListener('input', () => {
+        const val = Math.max(500, Math.min(10000, Number(areaInput.value) || 500));
+        areaSlider.value = val;
+        updateEstimate();
+      });
+
+      areaSlider.addEventListener('input', () => {
+        areaInput.value = areaSlider.value;
+        updateEstimate();
+      });
+
+      // Floor Selector Change
+      document.getElementById('buildingFloors').addEventListener('change', updateEstimate);
+
+      // Form Submit & WhatsApp Button
+      document.getElementById('bookingForm').addEventListener('submit', handleConfirmOrder);
+      document.getElementById('whatsappOrderBtn').addEventListener('click', handleDirectWhatsAppOrder);
+
+      // Receipt Modal Controls
+      document.getElementById('closeReceiptBtn').addEventListener('click', closeReceiptModal);
+      document.getElementById('receiptModal').addEventListener('click', (e) => {
+        if (e.target.id === 'receiptModal') closeReceiptModal();
+      });
+      document.getElementById('receiptSendWhatsappBtn').addEventListener('click', () => {
+        if (lastConfirmedOrder) {
+          window.open(buildWhatsAppUrl(lastConfirmedOrder), '_blank', 'noopener,noreferrer');
+        }
+      });
+
+      // Engineer Drawer Controls
+      const drawer = document.getElementById('engineerDrawer');
+      const openDrawer = () => {
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+      };
+      const closeDrawer = () => {
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+      };
+
+      document.getElementById('openEngineerPanelBtn').addEventListener('click', openDrawer);
+      document.getElementById('footerEngineerBtn').addEventListener('click', openDrawer);
+      document.getElementById('closeEngineerDrawerBtn').addEventListener('click', closeDrawer);
+      drawer.addEventListener('click', (e) => {
+        if (e.target.id === 'engineerDrawer') closeDrawer();
+      });
+
+      // Settings & Sample Reset
+      document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+      document.getElementById('resetSampleOrdersBtn').addEventListener('click', () => {
+        ordersList = [...SAMPLE_ORDERS];
+        saveOrders();
+        showToast('Sample orders restored.', 'info');
+      });
+    }
+  </script>
+</body>
+</html>
